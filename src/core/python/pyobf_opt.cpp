@@ -212,7 +212,7 @@ py::module_ &py_init_obf_opt(py::module_ &m) {
     .def(py::init<std::vector<uint64_t>, uint8_t>(), "constants"_a, "arith_rounds"_a = 0);
 
   // Indirect Branch
-  py::class_<IndirectBranchOpt>(m, "IndirectBranchOpt",
+  py::class_<IndirectBranchConfig>(m, "IndirectBranchOpt",
     R"delim(
     Option for the :py:meth:`~omvll.ObfuscationConfig.indirect_branch`
     callback.
@@ -225,13 +225,13 @@ py::module_ &py_init_obf_opt(py::module_ &m) {
     :type max_branches: int
     )delim")
     .def(py::init<bool>(), "value"_a)
-    .def(py::init([](bool Value, unsigned MaxBranches) -> IndirectBranchOpt {
+    .def(py::init([](bool Value, unsigned MaxBranches) -> IndirectBranchConfig {
            return IndirectBranchConfig(Value, MaxBranches);
          }),
          "value"_a, "max_branches"_a);
 
   // Indirect Call
-  py::class_<IndirectCallOpt>(m, "IndirectCallOpt",
+  py::class_<IndirectCallConfig>(m, "IndirectCallOpt",
     R"delim(
     Option for the :py:meth:`~omvll.ObfuscationConfig.indirect_call` callback.
 
