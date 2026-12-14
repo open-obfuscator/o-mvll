@@ -219,7 +219,11 @@ bool ControlFlowFlattening::runOnFunction(Function &F) {
     auto *Trampoline = BasicBlock::Create(BB->getContext(), ".normal_split",
                                           BB->getParent(), BB);
     DirectEntry.insert(Trampoline);
-    for (BasicBlock *Pred : predecessors(BB)) {
+
+    // predecessors() walks BB's use list, and redirecting an edge unlinks the
+    // use being visited, which ends the walk after the first predecessor.
+    SmallVector<BasicBlock *, 8> Preds(predecessors(BB));
+    for (BasicBlock *Pred : Preds) {
       // Handle Invoke
       if (auto *Invoke = dyn_cast<InvokeInst>(Pred->getTerminator())) {
         Invoke->setNormalDest(Trampoline);
@@ -260,9 +264,12 @@ bool ControlFlowFlattening::runOnFunction(Function &F) {
 
   // Terminators left untouched below keep branching to their successors
   // directly, and landing pads are still reached through the unwind edge.
+  // An invoke is listed too: its normal edge reaches a trampoline rather than
+  // the dispatcher, and the unwind edge reaches a landing pad.
   for (BasicBlock &BB : F) {
     Instruction *Term = BB.getTerminator();
-    if (isa<IndirectBrInst>(Term) || isa<CallBrInst>(Term)) {
+    if (isa<IndirectBrInst>(Term) || isa<CallBrInst>(Term) ||
+        isa<InvokeInst>(Term)) {
       for (BasicBlock *Succ : successors(&BB))
         DirectEntry.insert(Succ);
       continue;
