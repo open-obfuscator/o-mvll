@@ -19,14 +19,14 @@ jobs:
       - name: O-MVLL Android NDK r29d
         shell: bash
         run: |
-          curl -LO https://open-obfuscator.build38.io/static/omvll-deps-ndk-r29d.tar
+          curl -LO https://open-obfuscator.build38.io/static/omvll-1.12.0-linux-deps.tar
           mkdir -p /tmp/third-party-ndk29
-          tar xvf ./omvll-deps-ndk-r29d.tar --directory=/tmp/third-party-ndk29
-          curl -LO https://www.python.org/ftp/python/3.10.7/Python-3.10.7.tgz
-          tar xzvf Python-3.10.7.tgz --directory=${{ github.workspace }}/dist
+          tar xvf ./omvll-1.12.0-linux-deps.tar --directory=/tmp/third-party-ndk29
+          curl -LO https://www.python.org/ftp/python/3.15.3/Python-3.15.3.tgz
+          tar xzvf Python-3.15.3.tgz --directory=${{ github.workspace }}/dist
           docker run --rm \
             -v /tmp/third-party-ndk29:/third-party \
-            -v ${{ github.workspace }}/dist/Python-3.10.7:/Python-3.10.7 \
+            -v ${{ github.workspace }}/dist/Python-3.15.3:/Python-3.15.3 \
             -v $GITHUB_WORKSPACE:/o-mvll \
             openobfuscator/omvll-build:latest bash /o-mvll/scripts/docker/ndk_r29_compile.sh
       - name: Upload plugin
@@ -44,7 +44,7 @@ jobs:
           files: |
             ./omvll-ndk.so
             ./sample-omvll-config.py
-            ./Python-3.10.7
+            ./Python-3.15.3
           outPath: ${{ github.workspace }}/dist/omvll_v${{ steps.versioning.outputs.next_version }}_linux.tar.gz
       - name: O-MVLL Deployment
         env:

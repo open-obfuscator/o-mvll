@@ -25,7 +25,7 @@ rm spdlog-1.10.0-Darwin.tar.gz
 
 export OSXCROSS_TARGET_DIR=/osxcross
 export OSXCROSS_SDK=${OSXCROSS_TARGET_DIR}/SDK/MacOSX26.4.sdk
-export OMVLL_PYTHONPATH=/omvll/ci/distribution/Python-3.10.7/Lib
+export OMVLL_PYTHONPATH=/omvll/ci/distribution/Python-3.15.3/Lib
 
 cd /o-mvll/src
 
@@ -44,8 +44,8 @@ cmake -GNinja -Bxcode-arm64 -S.. \
       -DCMAKE_BUILD_TYPE=Release \
       -DPYBIND11_NOPYTHON=1 \
       -DPython3_ROOT_DIR=/deps \
-      -DPython3_LIBRARY=/deps/lib/libpython3.10.a \
-      -DPython3_INCLUDE_DIR=/deps/include/python3.10 \
+      -DPython3_LIBRARY=/deps/lib/libpython3.15.a \
+      -DPython3_INCLUDE_DIR=/deps/include/python3.15 \
       -Dpybind11_DIR=/deps/share/cmake/pybind11 \
       -Dspdlog_DIR=/deps/lib/cmake/spdlog \
       -DLLVM_DIR=/deps/LLVM-21.1-arm64-Darwin/lib/cmake/llvm \
@@ -62,8 +62,8 @@ cmake -GNinja -Bndk-arm64 -S.. \
       -DCMAKE_BUILD_TYPE=Release \
       -DPYBIND11_NOPYTHON=1 \
       -DPython3_ROOT_DIR=/deps \
-      -DPython3_LIBRARY=/deps/lib/libpython3.10.a \
-      -DPython3_INCLUDE_DIR=/deps/include/python3.10 \
+      -DPython3_LIBRARY=/deps/lib/libpython3.15.a \
+      -DPython3_INCLUDE_DIR=/deps/include/python3.15 \
       -Dpybind11_DIR=/deps/share/cmake/pybind11 \
       -Dspdlog_DIR=/deps/lib/cmake/spdlog \
       -DLLVM_DIR=/deps/LLVM21-NDK29-Darwin/lib/cmake/llvm \
@@ -83,8 +83,8 @@ cmake -GNinja -Bndk-x86_64 -S.. \
       -DCMAKE_BUILD_TYPE=Release \
       -DPYBIND11_NOPYTHON=1 \
       -DPython3_ROOT_DIR=/deps \
-      -DPython3_LIBRARY=/deps/lib/libpython3.10.a \
-      -DPython3_INCLUDE_DIR=/deps/include/python3.10 \
+      -DPython3_LIBRARY=/deps/lib/libpython3.15.a \
+      -DPython3_INCLUDE_DIR=/deps/include/python3.15 \
       -Dpybind11_DIR=/deps/share/cmake/pybind11 \
       -Dspdlog_DIR=/deps/lib/cmake/spdlog \
       -DLLVM_DIR=/deps/LLVM21-NDK29-Darwin/lib/cmake/llvm \

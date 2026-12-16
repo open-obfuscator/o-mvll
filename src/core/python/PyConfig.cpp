@@ -9,6 +9,7 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 
+#include "llvm/ADT/SmallVector.h"
 #include "llvm/IR/Function.h"
 #include "llvm/IR/Module.h"
 #include "llvm/Support/FileSystem.h"
@@ -28,31 +29,25 @@ using namespace pybind11::literals;
 
 namespace omvll {
 
+// Only resolves the path. It is applied in initializeInterpreter(), since the
+// interpreter has to be configured and started in one step.
 void initPythonpath() {
-  if (!PyConfig::YConfig.PythonPath.empty()) {
-    Py_SetPath(Py_DecodeLocale(PyConfig::YConfig.PythonPath.c_str(), nullptr));
-    setenv("PYTHONHOME", PyConfig::YConfig.PythonPath.c_str(), true);
+  if (!PyConfig::YConfig.PythonPath.empty())
     return;
-  }
 
   if (char *Config = getenv(PyConfig::PyEnv_Key)) {
-    Py_SetPath(Py_DecodeLocale(Config, nullptr));
-    setenv("PYTHONHOME", Config, true);
+    PyConfig::YConfig.PythonPath = Config;
     return;
   }
 
 #if defined(__linux__)
-  if (auto *Hdl = dlopen("libpython3.10.so", RTLD_LAZY)) {
+  if (auto *Hdl = dlopen("libpython3.15.so", RTLD_LAZY)) {
     char Path[400];
     int Ret = dlinfo(Hdl, RTLD_DI_ORIGIN, Path);
     if (Ret != 0)
       return;
 
-    std::string PythonPath = Path;
-    PythonPath.append("/python3.10");
-    Py_SetPath(Py_DecodeLocale(PythonPath.c_str(), nullptr));
-    setenv("PYTHONHOME", PythonPath.c_str(), true);
-    return;
+    PyConfig::YConfig.PythonPath = std::string(Path) + "/python3.15";
   }
 #endif
 }
@@ -69,9 +64,7 @@ void OMVLLCtor(py::module_ &m) {
   // For Sphinx autodoc this is undesirable since it duplicates content
   {
     py::options Options;
-#if PYBIND11_VERSION_MAJOR > 2 || (PYBIND11_VERSION_MAJOR == 2 && PYBIND11_VERSION_MINOR >= 11)
     Options.disable_enum_members_docstring();
-#endif
 
     py::enum_<Phase>(m, "Phase",
                      R"delim(
@@ -657,35 +650,83 @@ ObfuscationConfig *PyConfig::getUserConfig() {
   }
 }
 
-PyConfig::PyConfig() {
-  py::initialize_interpreter();
-  // initialize_interpreter() already holds the GIL.
-
-  py::module_ SysMod = py::module_::import("sys");
-  py::module_ PathLib = py::module_::import("pathlib");
-  py::dict Modules = SysMod.attr("modules");
-
-  CoreMod = initOMVLLCore(Modules);
-
-  llvm::StringRef ConfigPath;
-  if (!PyConfig::YConfig.OMVLLConfig.empty())
-    ConfigPath = PyConfig::YConfig.OMVLLConfig;
-  else if (char *Config = getenv(EnvKey))
-    ConfigPath = Config;
-
-  SINFO("Using OMVLL_CONFIG = {}", ConfigPath);
-
-  std::string ModName = DefaultFileName;
-  if (!ConfigPath.empty()) {
-    std::string Config = ConfigPath.str();
-    auto PyPath = PathLib.attr("Path")(Config);
-    py::list Path = SysMod.attr("path");
-    Path.insert(0, PyPath.attr("parent").attr("as_posix")());
-    std::string Name = PyPath.attr("stem").cast<std::string>();
-    ModName = Name;
+// The module search path is handed over through CPython's own 
+// PyConfig, which only applies at startup.
+static void initializeInterpreter() {
+  const std::string &PythonPath = PyConfig::YConfig.PythonPath;
+  if (PythonPath.empty()) {
+    py::initialize_interpreter();
+    return;
   }
 
+  ::PyConfig PyCfg;
+  PyConfig_InitPythonConfig(&PyCfg);
+  PyCfg.module_search_paths_set = 1;
+
+  auto Fail = [&PyCfg](const std::string &Msg) {
+    PyConfig_Clear(&PyCfg);
+    fatalError(Msg);
+  };
+
+  if (PyStatus_Exception(
+          PyConfig_SetBytesString(&PyCfg, &PyCfg.home, PythonPath.c_str())))
+    Fail("Cannot set the Python home to " + PythonPath);
+
+  llvm::SmallVector<llvm::StringRef, 4> Entries;
+  llvm::StringRef(PythonPath).split(Entries, ':', -1, /*KeepEmpty=*/false);
+  for (llvm::StringRef Entry : Entries) {
+    std::string Dir = Entry.str();
+    // Otherwise the interpreter starts with a stdlib it cannot import from,
+    // and the first import raises instead of naming the path that is wrong.
+    if (!llvm::sys::fs::is_directory(Dir))
+      Fail("OMVLL_PYTHONPATH is not a directory: " + Dir);
+
+    wchar_t *Wide = Py_DecodeLocale(Dir.c_str(), nullptr);
+    if (!Wide)
+      Fail("Cannot decode the Python path entry " + Dir);
+
+    PyStatus Status =
+        PyWideStringList_Append(&PyCfg.module_search_paths, Wide);
+    PyMem_RawFree(Wide);
+    if (PyStatus_Exception(Status))
+      Fail("Cannot add the Python path entry " + Dir);
+  }
+
+  // initialize_interpreter() clears PyCfg, on success and on failure alike.
+  py::initialize_interpreter(&PyCfg);
+}
+
+PyConfig::PyConfig() {
+  initializeInterpreter();
+  // initialize_interpreter() already holds the GIL.
+
+  // Every Python call below can raise, and an error_already_set escaping the
+  // constructor aborts clang with no message at all. Report what Python said.
   try {
+    py::module_ SysMod = py::module_::import("sys");
+    py::module_ PathLib = py::module_::import("pathlib");
+    py::dict Modules = SysMod.attr("modules");
+
+    CoreMod = initOMVLLCore(Modules);
+
+    llvm::StringRef ConfigPath;
+    if (!PyConfig::YConfig.OMVLLConfig.empty())
+      ConfigPath = PyConfig::YConfig.OMVLLConfig;
+    else if (char *Config = getenv(EnvKey))
+      ConfigPath = Config;
+
+    SINFO("Using OMVLL_CONFIG = {}", ConfigPath);
+
+    std::string ModName = DefaultFileName;
+    if (!ConfigPath.empty()) {
+      std::string Config = ConfigPath.str();
+      auto PyPath = PathLib.attr("Path")(Config);
+      py::list Path = SysMod.attr("path");
+      Path.insert(0, PyPath.attr("parent").attr("as_posix")());
+      std::string Name = PyPath.attr("stem").cast<std::string>();
+      ModName = Name;
+    }
+
     Mod = std::make_unique<py::module_>(py::module_::import(ModName.c_str()));
     ModulePath = Mod->attr("__file__").cast<std::string>();
   } catch (const std::exception &Exc) {

@@ -29,14 +29,15 @@ generate_deps() {
     cd tmp
     mkdir omvll-deps
     # Generate common elements
-    ${SCRIPT_PATH}/common/compile_cpython310.sh
+    ${SCRIPT_PATH}/common/compile_cpython315.sh
     ${SCRIPT_PATH}/common/compile_pybind11.sh
     ${SCRIPT_PATH}/common/compile_spdlog.sh
     if [ "$platform" == "ndk" ]; then
         ${SCRIPT_PATH}/ndk/compile_llvm_r29d.sh
-        # Generate tar
-        mv omvll-deps omvll-deps-ndk-r29d
-        tar -cvf ../omvll-deps-ndk-r29d.tar omvll-deps-ndk-r29d
+        # Generate tar. The name is what ndk_r29_compile.sh looks for and what
+        # the bundle is published under, so it carries the release version.
+        mv omvll-deps omvll-1.12.0-linux-deps
+        tar -cvf ../omvll-1.12.0-linux-deps.tar omvll-1.12.0-linux-deps
     fi
     cd ..
     rm -rf tmp

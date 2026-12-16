@@ -19,11 +19,11 @@ jobs:
       - name: O-MVLL Build Plugins
         shell: bash
         run: |
-          curl -LO https://open-obfuscator.build38.io/static/omvll-1.11.0-macos-deps.tar
+          curl -LO https://open-obfuscator.build38.io/static/omvll-1.12.0-macos-deps.tar
           mkdir -p /tmp/third-party-xcode27
-          tar xvf ./omvll-1.11.0-macos-deps.tar --directory=/tmp/third-party-xcode27
+          tar xvf ./omvll-1.12.0-macos-deps.tar --directory=/tmp/third-party-xcode27
           docker run --rm \
-            -v /tmp/third-party-xcode27/omvll-1.11.0-macos-deps:/deps \
+            -v /tmp/third-party-xcode27/omvll-1.12.0-macos-deps:/deps \
             -v $GITHUB_WORKSPACE:/o-mvll \
             openobfuscator/omvll-build:latest bash /o-mvll/scripts/docker/xcode_27_compile.sh
       - name: O-MVLL Sign Xcode Plugin
@@ -50,8 +50,8 @@ jobs:
       - name: Generate distribution folder
         shell: bash
         run: |
-          curl -LO https://www.python.org/ftp/python/3.10.7/Python-3.10.7.tgz
-          tar xzvf Python-3.10.7.tgz --directory=${{ github.workspace }}/dist/
+          curl -LO https://www.python.org/ftp/python/3.15.3/Python-3.15.3.tgz
+          tar xzvf Python-3.15.3.tgz --directory=${{ github.workspace }}/dist/
           cp ${{ github.workspace }}/src/build_xcode/omvll-xcode.dylib ${{ github.workspace }}/dist/
           cp ${{ github.workspace }}/src/build_xcode/omvll-ndk.dylib ${{ github.workspace }}/dist/
       - name: Generate deployment tar
@@ -63,7 +63,7 @@ jobs:
           files: |
             ./omvll-xcode.dylib
             ./omvll-ndk.dylib
-            ./Python-3.10.7
+            ./Python-3.15.3
             ./sample-omvll-config.py
           outPath: ${{ github.workspace }}/dist/omvll_v${{ steps.versioning.outputs.next_version }}_macos.tar.gz
       - name: O-MVLL Deployment

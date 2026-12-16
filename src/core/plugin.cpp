@@ -87,14 +87,14 @@ template <> struct yaml::MappingTraits<omvll::YamlConfig> {
 static std::string expandAbsPath(StringRef Path, StringRef Base) {
   if (sys::path::is_absolute(Path)) {
     if (!sys::fs::exists(Path))
-      SWARN("Absolute path from does not exist");
+      SWARN("Absolute path does not exist: {}", Path);
     return Path.str();
   }
 
   SmallString<256> YConfigAbs = Base;
   sys::path::append(YConfigAbs, Path);
   if (!sys::fs::exists(YConfigAbs))
-    SWARN("Relative path does not exist");
+    SWARN("Relative path does not exist: {}", YConfigAbs.str());
 
   return YConfigAbs.str().str();
 }
