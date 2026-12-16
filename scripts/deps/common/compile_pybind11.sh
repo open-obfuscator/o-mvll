@@ -5,14 +5,21 @@
 #
 
 # This script is used to compile pybind11
-
 set -e
 
-curl -LO https://github.com/pybind/pybind11/archive/refs/tags/v2.10.3.tar.gz
-tar xzvf v2.10.3.tar.gz
-cd pybind11-2.10.3
-python3 setup.py build
-tar -C build/lib/pybind11/ -f ../omvll-deps/pybind11.tar.gz -cvz include/pybind11/ share/cmake/
+curl -LO https://github.com/pybind/pybind11/archive/refs/tags/v3.1.0.tar.gz
+tar xzf v3.1.0.tar.gz
+cd pybind11-3.1.0
+
+cmake -S . -B build \
+-DPYBIND11_NOPYTHON=ON \
+-DBUILD_TESTING=OFF \
+-DCMAKE_INSTALL_PREFIX="$PWD/stage/pybind11"
+cmake --install build
+
+# ndk_r29_compile.sh unpacks this into /data and reads /data/pybind11,
+# so the archive has to carry the pybind11/ prefix.
+tar -C stage -czvf ../omvll-deps/pybind11.tar.gz pybind11
 
 cd ..
-rm -rf v2.10.3.tar.gz && rm -rf pybind11-2.10.3
+rm -rf v3.1.0.tar.gz && rm -rf pybind11-3.1.0

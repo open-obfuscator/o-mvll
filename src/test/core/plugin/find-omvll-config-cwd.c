@@ -6,7 +6,7 @@
 // Prepare test output dir with yml-config, py-config and fake python-libs dir
 // RUN: rm -rf %T_cwd
 // RUN: mkdir -p %T_cwd
-// RUN: mkdir -p %T_cwd/Python-3.10.7/Lib
+// RUN: mkdir -p %T_cwd/Python-3.15.3/Lib
 // RUN: cp %S/Inputs/omvll_empty.yml %T_cwd/omvll.yml
 // RUN: cp %S/Inputs/config_empty.py %T_cwd/config_empty.py
 
@@ -18,7 +18,7 @@
 // Check that we load the yml-config from the test output dir
 // CHECK: Looking for omvll.yml in [[CWD]]
 // CHECK-NEXT: Loading omvll.yml from [[CWD]]/omvll.yml
-// CHECK-NEXT: OMVLL_PYTHONPATH = /Python-3.10.7/Lib
+// CHECK-NEXT: OMVLL_PYTHONPATH = /Python-3.15.3/Lib
 // CHECK-NEXT: OMVLL_CONFIG = config_empty.py
 
 void test() {}

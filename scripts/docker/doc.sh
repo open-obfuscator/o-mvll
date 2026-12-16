@@ -29,8 +29,8 @@ cmake -GNinja -S /o-mvll/src -B /standalone                  \
       -DPYTHON_EXECUTABLE=/usr/local/bin/python3             \
       -DPython3_EXECUTABLE=/usr/local/bin/python3            \
       -DPython3_ROOT_DIR=/usr                                \
-      -DPython3_LIBRARY=/usr/lib/x86_64-linux-gnu/libpython3.10.so.1.0  \
-      -DPython3_INCLUDE_DIR=/usr/local/include/python3.10    \
+      -DPython3_LIBRARY=/usr/lib/x86_64-linux-gnu/libpython3.15.so.1.0  \
+      -DPython3_INCLUDE_DIR=/usr/local/include/python3.15    \
       -Dpybind11_DIR=/deps/share/cmake/pybind11              \
       -Dspdlog_DIR=/deps/lib/cmake/spdlog                    \
       -DLLVM_DIR=/deps/LLVM-14.0.6git-Linux/lib64/cmake/llvm \

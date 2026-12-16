@@ -23,4 +23,4 @@ tmp
 # dist folder tmp contents
 dist/omvll_ndk_r25c.so
 dist/omvll_xcode_14.dylib
-dist/Python-3.10.7
+dist/Python-3.15.3

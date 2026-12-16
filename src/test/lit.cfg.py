@@ -93,7 +93,7 @@ if 'OMVLL_PYTHONPATH' in os.environ:
 else:
     print("Please set the environment variable OMVLL_PYTHONPATH and try again, e.g.:")
     print("")
-    print("  export OMVLL_PYTHONPATH=/path/to/Python-3.10.7/Lib")
+    print("  export OMVLL_PYTHONPATH=/path/to/Python-3.15.3/Lib")
     print("")
     print("For more info see: https://obfuscator.re/omvll/introduction/getting-started/#python-standard-library")
     exit(1)

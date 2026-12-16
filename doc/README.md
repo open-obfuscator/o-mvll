@@ -45,12 +45,12 @@ OMVLL_STANDALONE_DIR=/standalone sphinx-build -b html doc doc/_build/html
 ## Option B — Local macOS
 
 Requires the prebuilt dependency tree (LLVM 21.1.6, pybind11, spdlog) and
-**Python 3.10** for both the build and Sphinx. The bundled pybind11 (2.10.3)
+**Python 3.15** for both the build and Sphinx. The bundled pybind11 (3.1.0)
 does not compile against Python 3.14, so do not use a newer interpreter.
 
 ```sh
-# 1. Sphinx environment (Python 3.10)
-python3.10 -m venv /tmp/omvll-doc-venv
+# 1. Sphinx environment (Python 3.15)
+python3.15 -m venv /tmp/omvll-doc-venv
 /tmp/omvll-doc-venv/bin/pip install sphinx furo
 
 # 2. Build the standalone module
@@ -58,14 +58,14 @@ python3.10 -m venv /tmp/omvll-doc-venv
 # https://open-obfuscator.build38.io/static/omvll-vX.Y.Z-macos-deps.tar
 DEPS=~/Workspace/omvll-v1.9.1-macos-deps
 LLVM=$DEPS/LLVM-21.1.6-arm64-Darwin
-PY=/opt/homebrew/opt/python@3.10
+PY=/opt/homebrew/opt/python@3.15
 
 cmake -GNinja -S src -B build \
   -DOMVLL_PY_STANDALONE=1 \
   -DCMAKE_BUILD_TYPE=Release \
-  -DPython3_EXECUTABLE=$PY/bin/python3.10 \
-  -DPython3_INCLUDE_DIR=$PY/Frameworks/Python.framework/Versions/3.10/include/python3.10 \
-  -DPython3_LIBRARY=$PY/Frameworks/Python.framework/Versions/3.10/lib/libpython3.10.dylib \
+  -DPython3_EXECUTABLE=$PY/bin/python3.15 \
+  -DPython3_INCLUDE_DIR=$PY/Frameworks/Python.framework/Versions/3.15/include/python3.15 \
+  -DPython3_LIBRARY=$PY/Frameworks/Python.framework/Versions/3.15/lib/libpython3.15.dylib \
   -Dpybind11_DIR=$DEPS/share/cmake/pybind11 \
   -Dspdlog_DIR=$DEPS/lib/cmake/spdlog \
   -DLLVM_DIR=$LLVM/lib/cmake/llvm \

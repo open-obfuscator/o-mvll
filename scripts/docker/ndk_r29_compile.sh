@@ -7,10 +7,10 @@
 set -ex
 mkdir -p /data && cd /data
 
-cp /third-party/omvll-deps-ndk-*/android-llvm-toolchain-r29d.tar.gz .
-cp /third-party/omvll-deps-ndk-*/Python-slim.tar.gz .
-cp /third-party/omvll-deps-ndk-*/pybind11.tar.gz .
-cp /third-party/omvll-deps-ndk-*/spdlog-1.10.0-Linux.tar.gz .
+cp /third-party/omvll-*-linux-deps/android-llvm-toolchain-r29d.tar.gz .
+cp /third-party/omvll-*-linux-deps/Python-slim.tar.gz .
+cp /third-party/omvll-*-linux-deps/pybind11.tar.gz .
+cp /third-party/omvll-*-linux-deps/spdlog-1.10.0-Linux.tar.gz .
 
 tar xzvf android-llvm-toolchain-r29d.tar.gz
 rm android-llvm-toolchain-r29d.tar.gz
@@ -48,8 +48,8 @@ cmake -GNinja .. \
       -DCMAKE_CXX_FLAGS="-stdlib=libc++ -std=c++17" \
       -DCMAKE_SHARED_LINKER_FLAGS="-static-libstdc++ -Wl,-Bstatic -lc++ -lc++abi -Wl,-Bdynamic" \
       -DPython3_ROOT_DIR=/data/Python-slim \
-      -DPython3_LIBRARY=/data/Python-slim/lib/libpython3.10.a \
-      -DPython3_INCLUDE_DIR=/data/Python-slim/include/python3.10 \
+      -DPython3_LIBRARY=/data/Python-slim/lib/libpython3.15.a \
+      -DPython3_INCLUDE_DIR=/data/Python-slim/include/python3.15 \
       -Dpybind11_DIR=/data/pybind11/share/cmake/pybind11 \
       -Dspdlog_DIR=/data/spdlog-1.10.0-Linux/lib/cmake/spdlog \
       -DLLVM_DIR=${NDK_STAGE2}/lib/cmake/llvm \
@@ -57,7 +57,7 @@ cmake -GNinja .. \
       -DLLVM_EXTERNAL_LIT=/test-deps/bin/llvm-lit \
       -DOMVLL_ABI=CustomAndroid
 
-export OMVLL_PYTHONPATH=/Python-3.10.7/Lib
+export OMVLL_PYTHONPATH=/Python-3.15.3/Lib
 ninja check
 
 mv /o-mvll/src/o-mvll-build_ndk_r29d/libOMVLL.so /o-mvll/dist/omvll-ndk.so
